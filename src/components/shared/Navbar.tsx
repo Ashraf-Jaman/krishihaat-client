@@ -170,18 +170,13 @@ export default function Navbar({ className = "" }: NavbarProps) {
   return (
     <header
       className={[
-        "sticky top-0 z-50 px-3 pt-3 sm:px-4 lg:px-5 lg:pt-4",
+        "sticky top-0 z-50 bg-white px-3 py-3 sm:px-4 lg:px-5 lg:py-4",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white via-white/80 to-transparent"
-      />
-
-      <div className="relative mx-auto max-w-[1360px] rounded-[26px] border border-[#dce8dd] bg-white/95 font-sans shadow-[0_8px_28px_rgba(24,74,36,0.08),0_1px_2px_rgba(24,74,36,0.04)] backdrop-blur-xl transition-[border-color,box-shadow] duration-300 lg:rounded-full">
+      <div className="relative mx-auto max-w-[1360px] rounded-[26px] border border-[#dce8dd] bg-white font-sans shadow-[0_8px_28px_rgba(24,74,36,0.08),0_1px_2px_rgba(24,74,36,0.04)] transition-[border-color,box-shadow] duration-300 lg:rounded-full">
         <div className="flex h-16 items-center gap-3 px-4 sm:px-5 lg:h-[68px] lg:px-8 xl:px-11">
           <div className="flex min-w-0 items-center gap-8 xl:gap-32 2xl:gap-36">
             <Brand onNavigate={closeMobileMenu} />
