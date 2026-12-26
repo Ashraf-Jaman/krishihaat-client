@@ -4,13 +4,17 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import { apiFetch, formatDate, type UserProfile } from "@/lib/api";
+import { useSession } from "@/lib/auth-client";
 
 const ROLE_FILTERS = ["all", "user", "operator", "admin"] as const;
 
 export default function AdminUsersPage() {
+  const { data: session } = useSession();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [roleFilter, setRoleFilter] = useState<string>("all");
   const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const currentUserId = session?.user?.id;
 
   function loadUsers() {
     setLoading(true);
@@ -24,6 +28,7 @@ export default function AdminUsersPage() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadUsers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roleFilter]);
@@ -44,6 +49,24 @@ export default function AdminUsersPage() {
     }
   }
 
+  async function changeRole(user: UserProfile, role: UserProfile["role"]) {
+    if (role === user.role) return;
+    setUpdatingId(user._id);
+    try {
+      await apiFetch(`/api/admin/users/${user._id}/role`, {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify({ role }),
+      });
+      toast.success(`${user.name} is now ${role}.`);
+      loadUsers();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Role update failed.");
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -52,7 +75,7 @@ export default function AdminUsersPage() {
             Manage Users & Operators
           </h1>
           <p className="text-sm text-[#4f6456]">
-            Verify farmer cooperative accounts before they can post batches.
+            Verify farmer cooperative accounts and change user roles.
           </p>
         </div>
 
@@ -110,7 +133,32 @@ export default function AdminUsersPage() {
                   </td>
                   <td className="px-4 py-3.5 text-[#3f5e47]">{u.email}</td>
                   <td className="px-4 py-3.5">
-                    <StatusBadge status={u.role} />
+                    <div className="flex items-center gap-2">
+                      <StatusBadge status={u.role} />
+                      <select
+                        value={u.role}
+                        onChange={(e) =>
+                          changeRole(
+                            u,
+                            e.target.value as UserProfile["role"]
+                          )
+                        }
+                        disabled={
+                          updatingId === u._id || currentUserId === u._id
+                        }
+                        aria-label={`Change role for ${u.name}`}
+                        title={
+                          currentUserId === u._id
+                            ? "You cannot change your own role"
+                            : "Change role"
+                        }
+                        className="h-8 rounded-lg border border-[#d6e4d8] bg-[#f9fcf9] px-2 text-xs font-semibold text-[#14251b] outline-none focus:border-[#2f7b40] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <option value="user">user</option>
+                        <option value="operator">operator</option>
+                        <option value="admin">admin</option>
+                      </select>
+                    </div>
                   </td>
                   <td className="px-4 py-3.5">{u.district || "—"}</td>
                   <td className="px-4 py-3.5 text-[#4f6456]">
