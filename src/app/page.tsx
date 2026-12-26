@@ -1,9 +1,17 @@
 import Hero from "@/components/home/Hero";
+import HowItWorks from "@/components/home/HowItWorks";
+import MissionBanner from "@/components/home/MissionBanner";
+import OpenBatchesSection from "@/components/home/OpenBatchesSection";
+import WhyKrishiHaat from "@/components/home/WhyKrishiHaat";
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col bg-[#f7faf2]">
+    <div className="flex flex-1 flex-col bg-[#f7faf2]">
       <Hero />
-    </main>
+      <OpenBatchesSection />
+      <HowItWorks />
+      <WhyKrishiHaat />
+      <MissionBanner />
+    </div>
   );
 }
