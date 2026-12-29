@@ -6,15 +6,35 @@ import { getMongoDb, mongoClient } from "./mongodb";
 const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
+const normalizeOrigin = (value: string) => value.trim().replace(/\/+$/, "");
+
+const vercelOrigins = [
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_URL,
+]
+  .map((host) => host?.trim())
+  .filter((host): host is string => Boolean(host))
+  .map((host) => (host.startsWith("http") ? normalizeOrigin(host) : `https://${host}`));
+
+const trustedOrigins = Array.from(
+  new Set(
+    [
+      "http://localhost:3000",
+      "https://krishihaat.vercel.app",
+      process.env.BETTER_AUTH_URL
+        ? normalizeOrigin(process.env.BETTER_AUTH_URL)
+        : "",
+      ...vercelOrigins,
+    ].filter(Boolean)
+  )
+);
+
 export const auth = betterAuth({
   database: mongodbAdapter(getMongoDb(), {
     client: mongoClient,
   }),
-  trustedOrigins: [
-    "http://localhost:3000",
-    "https://krishihaat.vercel.app",
-    ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL.trim()] : []),
-  ],
+  trustedOrigins,
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,
