@@ -73,8 +73,17 @@ export default function AddBatchPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!cropId || !title.trim() || !description.trim() || !harvestDate) {
-      toast.error("Please complete all required fields.");
+    const missing: string[] = [];
+    if (!cropId) {
+      missing.push(crops.length === 0 ? "Crop (no active crops exist yet)" : "Crop");
+    }
+    if (!title.trim()) missing.push("Batch Title");
+    if (!description.trim()) missing.push("Description");
+    if (!image.trim()) missing.push("Batch Image URL");
+    if (!harvestDate) missing.push("Expected Harvest Date");
+
+    if (missing.length > 0) {
+      toast.error(`Please fill required fields: ${missing.join(", ")}.`);
       return;
     }
 
@@ -133,6 +142,20 @@ export default function AddBatchPage() {
         Posting as <strong>{me?.farmName || me?.name}</strong> ({me?.email})
       </p>
 
+      {crops.length === 0 && (
+        <div className="mt-5 flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+          <div>
+            <p className="font-bold">No active crops available</p>
+            <p className="mt-0.5">
+              An admin must add at least one active crop from{" "}
+              <span className="font-semibold">Manage Crops</span> before you
+              can publish a harvest batch.
+            </p>
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
@@ -140,6 +163,7 @@ export default function AddBatchPage() {
               Crop (Active) *
             </label>
             <select
+              required
               value={cropId}
               onChange={(e) => {
                 setCropId(e.target.value);
@@ -148,6 +172,9 @@ export default function AddBatchPage() {
               }}
               className="mt-1 h-10 w-full rounded-xl border border-[#d6e4d8] bg-white px-3 text-sm outline-none focus:border-[#2f7b40]"
             >
+              {crops.length === 0 && (
+                <option value="">No active crops — ask admin to add crops</option>
+              )}
               {crops.map((c) => (
                 <option key={c._id} value={c._id}>
                   {c.name} ({c.category})
@@ -297,8 +324,8 @@ export default function AddBatchPage() {
 
         <button
           type="submit"
-          disabled={submitting}
-          className="h-11 rounded-full bg-[#1f5c2c] px-7 text-sm font-bold text-white transition hover:bg-[#174822] disabled:opacity-50"
+          disabled={submitting || crops.length === 0}
+          className="h-11 rounded-full bg-[#1f5c2c] px-7 text-sm font-bold text-white transition hover:bg-[#174822] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting ? "Publishing Batch..." : "Publish Harvest Batch"}
         </button>
